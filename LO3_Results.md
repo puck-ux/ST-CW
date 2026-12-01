@@ -11,13 +11,13 @@
 | **Total** | | | **48** | **39** | **9** |
 
 **Note**
-- The original load test (`performance/performance-test.yml`) did not work as it calls routes that do not exist (`/users/register`, `/users/login`, `/orders`) and registers every virtual user with the same email. It was replaced with `rp2-journey.yml`, which uses the correct PUTs and has a different user for each run.
+- The original load test (`performance/performance-test.yml`) did not work as it calls routes that do not exist (`/users/register`, `/users/login`, `/orders`) and registers every virtual user with the same email. It was replaced with `rp2-journey.yml`, which uses the correct routes and has a different user for each run.
 
 ## Evaluation criteria
 
 | Technique | Criterion used to judge adequacy | Why this criterion |
 | --- | --- | --- |
-| Equivalence partitioning / boundary values (R-U1, R-I3) | Every partition has at least one test and every boundary is tested on both sides | Each partition represents for a whole class of inputs and each class needs to be tested |
+| Equivalence partitioning / boundary values (R-U1, R-I3) | Every partition has at least one test and every boundary is tested on both sides | Each partition represents a whole class of inputs and each class needs to be tested |
 | Test doubles (R-U2) | All exits need to be tested | The middleware only has a small set of outcomes so this is able to test all of them|
 | State-based testing (R-I2) | All states and every action at those states | Each state of the order flow will need to be tested for a different response depending on scenario |
 | Decision table (R-S2) | Every combination in the table has a test | Every combination must be tested and the table does this |
@@ -32,11 +32,11 @@
 
 48 tests ran: **39 passed and 9 failed.** All 9 failures are caused by errors in the code which have been identified. Coverage is shown in the table below:
 
-![All tests summary](LO3_images/All_Tests.PNG)
+![All tests summary](LO3_Images/All_Tests.PNG)
 
 | Unit | Integration | System |
 | --- | --- | --- |
-| ![R-U1](LO3_images/R-U1.PNG) ![R-U2](LO3_images/R-U2.PNG) | ![R-I2](LO3_images/R-I2.PNG) ![R-I3](LO3_images/R-I3.PNG) | ![R-S2](LO3_images/R-S2.PNG) ![R-S3](LO3_images/R-S3.PNG) |
+| ![R-U1](LO3_Images/R-U1.PNG) ![R-U2](LO3_Images/R-U2.PNG) | ![R-I2](LO3_Images/R-I2.PNG) ![R-I3](LO3_Images/R-I3.PNG) | ![R-S2](LO3_Images/R-S2.PNG) ![R-S3](LO3_Images/R-S3.PNG) |
 
 ### Defects found
 
@@ -67,7 +67,7 @@ F1, F2 and F4 are security defects. F7 is a robustness defect. F9 and F10 return
 
 **Mean p95 = 13.74 ms, 95% confidence interval 13.30 – 14.18 ms** (n = 5, standard deviation 0.36 ms, t = 2.776). The time is well below the 300ms mark and zero users failed so **R-P2 is met**.
 
-![R-P2 runs](LO3_images/R-P2.PNG)
+![R-P2 runs](LO3_Images/R-P2.PNG)
 
 
 ## Evaluation of the results
@@ -76,12 +76,12 @@ F1, F2 and F4 are security defects. F7 is a robustness defect. F9 and F10 return
 
 **Coverage:**
 - `users.js` was covered the least (67.4% statements). Most uncovered lines are paths outside the chosen requirements: duplicate-email registration (37–43), wrong-password and unknown-email login (60, 72), the `/me` routes (175–205) and the admin-cannot-delete-admin rule (157, requirement R-S6, not in the chosen set).
-- Lines 213–227 of `users.js` can **never** be covered: they are a second copy of the `GET /user/:userID` route, and Express always uses the first.
+- Lines 212–231 of `users.js` can **never** be covered: they are a second copy of the `GET /user/:userID` route, and Express always uses the first.
 - The remaining gaps are `catch` blocks for database errors (`users.js:54–57`, `orders.js:86–92`). No test makes the database fail, so these error paths are untested. 
 
 **Property-based testing:** The 200 generated request bodies caused no errors or crashes. This shows that order creation is robust against unexpected inputs. The crash in F7 was found by a hand-written test as the generator was not applied to `/login`.
 
-**Performance:** The p95 came back around 14ms, which was 20~ times below the target, meeting R-P2. As everything was ran on the same machine there was no network delay. These results did not give any insight into the systems maximum load was but showed that for normal running it handles traffic well.
+**Performance:** The p95 came back around 14ms, which was ~20 times below the target, meeting R-P2. As everything was ran on the same machine there was no network delay. These results did not give any insight into the systems maximum load was but showed that for normal running it handles traffic well.
 
 
 
@@ -118,4 +118,4 @@ F1, F2 and F4 are security defects. F7 is a robustness defect. F9 and F10 return
 | `users.js:55` | `message: err` uses an undefined variable (the parameter is `error`), so a database error during login would itself crash | C7 | No  |
 | `users.js:66` | `bcrypt.compareSync` throws inside the `.exec` callback, outside the `try/catch` | C7 | Yes (F7) |
 
-**Review compared with testing:** Twelve issues were found, six of which appeared in testing. The other six could not have been found by the tests that were run: dead code, `err` defect requiring the database to fail to show up, comitted secret causes no apparant fail and the ownership and password leak issues fell under requirements that weren't tested. The review found issues that never would have been tested, showing that the review was effective.
+**Review compared with testing:** Twelve issues were found, six of which appeared in testing. The other six could not have been found by the tests that were run: dead code, `err` defect requiring the database to fail to show up, committed secret causes no apparent fail and the ownership and password leak issues fell under requirements that weren't tested. The review found issues that never would have been tested, showing that the review was effective.
