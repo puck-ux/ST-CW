@@ -1,3 +1,19 @@
+# Software Testing Portfolio – Evidence
+
+| Learning outcome | Evidence |
+| --- | --- |
+| LO1 – Requirements | [LO1_Requirements.md](LO1_Requirements.md) |
+| LO2 – Test plan | [LO2_TestPlan.md](LO2_TestPlan.md) |
+| LO3 – Results, evaluation and code review (LO5.1) | [LO3_Results.md](LO3_Results.md) |
+| Tests | `__tests__/unit/`, `__tests__/integration/`, `__tests__/performance/rp2-journey.yml` |
+| CI pipeline (LO5) | [.github/workflows/ci.yml](.github/workflows/ci.yml) |
+
+**Run the tests:** `npm ci`, then `npm run test:inproc`. No database setup is needed; the first run downloads a test MongoDB automatically.
+
+---
+
+*The original course README follows below.*
+
 # Software Testing Sample Project
 
 **This is the sample test project for Software Testing Course at the University of Edinburgh**.
